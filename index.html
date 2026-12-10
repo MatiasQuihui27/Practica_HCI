@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma Integral de Movilidad Urbana - Lima</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="top-navbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Sistema Integral de Movilidad Urbana - Lima</span>
+    </div>
+    <nav class="segment-nav">
+      <a href="#segmento-1">1. Rutas y Mapa</a>
+      <a href="#segmento-2">2. Movilidad Reducida</a>
+      <a href="#segmento-3">3. Saludables / Económicas</a>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =====================================================================
+         SEGMENTO 1: RUTAS Y COMBINACIÓN, FILTROS, IA Y MAPA INTERACTIVO
+         ===================================================================== -->
+    <section id="segmento-1" class="segment-wrapper">
+      <div class="segment-header">
+        <span class="segment-badge">Segmento 1</span>
+        <h1 class="segment-title">Planificador de Rutas, Filtros Inteligentes y Mapa de Paraderos</h1>
+      </div>
+
+      <div class="seg1-grid">
+        <!-- Izquierda: Rutas y Combinación -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">Rutas y Combinación</h2>
+          </div>
+
+          <div id="searchWrapper" class="search-box-wrapper">
+            <div class="search-status-bar">
+              <span>Estado del buscador:</span>
+              <span id="searchStatusPill" class="status-pill">
+                <span class="status-dot"></span>
+                <span id="searchStatusText">Inactivo</span>
+              </span>
+            </div>
+            <div class="search-input-group">
+              <input
+                type="text"
+                id="routeSearchInput"
+                class="search-input"
+                placeholder="Buscar destino o paradero (ej. Miraflores, Surco...)"
+                autocomplete="off"
+              />
+              <button type="button" id="clearSearchBtn" class="btn-clear-search">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="fastestRouteContainer" class="fastest-route-card"></div>
+
+          <div class="section-subtitle">
+            <span>Tramos de la ruta</span>
+            <span id="tramosCount" style="color: var(--green-dark);"></span>
+          </div>
+          <div id="tramosContainer" class="tramos-timeline"></div>
+
+          <div class="section-subtitle">
+            <span>Otras rutas y tiempos</span>
+            <span style="font-size: 0.72rem; color: var(--alert-text);">! = Tiempo excesivo</span>
+          </div>
+          <div id="otherRoutesContainer" class="routes-list"></div>
+        </div>
+
+        <!-- Centro: Filtros (arriba) e IA (abajo) -->
+        <div class="right-controls-col">
+          <div class="panel-box">
+            <div class="panel-header">
+              <h2 class="panel-title">Filtros</h2>
+              <label class="switch" title="Activar o desactivar filtros">
+                <input type="checkbox" id="toggleFiltersMaster" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="filtersBody" class="filter-body">
+              <div class="filter-row">
+                <span>Menor tiempo de llegada</span>
+                <label class="switch">
+                  <input type="checkbox" id="filterFastestOrder" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="filter-row">
+                <span>Ocultar tiempo excesivo (!)</span>
+                <label class="switch">
+                  <input type="checkbox" id="filterHideExcessive" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="filter-row">
+                <span>Número de rutas</span>
+                <select id="filterMaxRoutes" class="filter-select">
+                  <option value="all">Todas</option>
+                  <option value="2">Máx. 2 rutas</option>
+                  <option value="3">Máx. 3 rutas</option>
+                  <option value="4">Máx. 4 rutas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box ai-panel">
+            <div class="panel-header">
+              <div class="ai-title-wrap">
+                <span class="ai-chip">IA</span>
+                <h2 class="panel-title">Recomendación IA</h2>
+              </div>
+              <label class="switch" title="Activar o desactivar IA">
+                <input type="checkbox" id="toggleAiAssistant" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="aiContentContainer"></div>
+          </div>
+        </div>
+
+        <!-- Derecha: Mapa Interactivo SVG -->
+        <div class="panel-box map-panel">
+          <div class="map-toolbar">
+            <h2 class="panel-title">Mapa Interactivo de Paraderos y Tramos</h2>
+            <div class="map-legend">
+              <span class="legend-item">
+                <span class="legend-line" style="background: #1D5FA7;"></span> Tramo Principal
+              </span>
+              <span class="legend-item">
+                <span class="legend-line" style="background: #10B981;"></span> Combinación
+              </span>
+            </div>
+          </div>
+
+          <div id="mapViewport" class="map-viewport">
+            <div class="map-controls">
+              <button type="button" class="map-btn" id="zoomInBtn" title="Acercar">+</button>
+              <button type="button" class="map-btn" id="zoomOutBtn" title="Alejar">−</button>
+              <button type="button" class="map-btn" id="resetMapBtn" title="Centrar">⌂</button>
+            </div>
+
+            <svg id="limaSvgMap" width="100%" height="100%" viewBox="0 0 800 540">
+              <g id="mapTransformGroup">
+                <rect x="-200" y="-200" width="1200" height="940" fill="#F1F6FB" />
+                <path d="M -200 410 Q 250 450 520 580 L -200 620 Z" fill="#DCEBFA" />
+                <text x="45" y="495" fill="#1D5FA7" font-size="13" font-weight="700" opacity="0.7">COSTA VERDE / OCÉANO PACÍFICO</text>
+
+                <g stroke="#DCE6F2" stroke-width="2">
+                  <line x1="120" y1="-100" x2="120" y2="600" />
+                  <line x1="280" y1="-100" x2="280" y2="600" />
+                  <line x1="450" y1="-100" x2="450" y2="600" />
+                  <line x1="620" y1="-100" x2="620" y2="600" />
+                  <line x1="-100" y1="110" x2="900" y2="110" />
+                  <line x1="-100" y1="240" x2="900" y2="240" />
+                  <line x1="-100" y1="370" x2="900" y2="370" />
+                </g>
+
+                <g fill="#64748B" font-size="11" font-weight="700" letter-spacing="1">
+                  <text x="150" y="95">CERCADO DE LIMA</text>
+                  <text x="315" y="185">LINCE / JESÚS MARÍA</text>
+                  <text x="485" y="225">SAN ISIDRO</text>
+                  <text x="340" y="345">MIRAFLORES</text>
+                  <text x="610" y="320">SURCO</text>
+                  <text x="455" y="455">BARRANCO</text>
+                </g>
+
+                <g id="routeLegsLayer"></g>
+                <g id="stopsLayer"></g>
+              </g>
+            </svg>
+
+            <div id="stopInfoBar" class="stop-tooltip">
+              <span>Haz clic en un <strong>paradero</strong> o <strong>tramo</strong> para ver su detalle.</span>
+              <span style="color: var(--green-dark); font-weight: 700;">Arrastra para mover · Rueda para zoom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="segment-divider">Separador de Interfaz — Segmento 2</div>
+
+    <!-- =====================================================================
+         SEGMENTO 2: CIUDADANOS CON MOVILIDAD REDUCIDA Y ACOMPAÑANTE
+         ===================================================================== -->
+    <section id="segmento-2" class="segment-wrapper">
+      <div class="segment-header">
+        <span class="segment-badge">Segmento 2</span>
+        <h2 class="segment-title">Ciudadanos con movilidad reducida y acompañante</h2>
+      </div>
+
+      <div class="seg2-grid">
+        <!-- Cuadro Izquierda: Estaciones Disponibles -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h3 class="panel-title">Estaciones Disponibles y Accesibilidad</h3>
+            <span id="stationsCountBadge" style="font-size: 0.82rem; font-weight: 700; color: var(--blue-primary);"></span>
+          </div>
+          <div id="stationsListContainer" class="stations-list"></div>
+        </div>
+
+        <!-- Columna Derecha: Filtro (arriba) y Detección de Incidencias IA (abajo) -->
+        <div class="right-controls-col">
+          <!-- Cuadro Filtro -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">Filtro de Accesibilidad</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="filter-row">
+                <span>Solo con escaleras mecánicas disponibles (✓)</span>
+                <label class="switch">
+                  <input type="checkbox" id="filterEscalatorsOnly" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="filter-row">
+                <span>Sin desniveles pronunciados (✕)</span>
+                <label class="switch">
+                  <input type="checkbox" id="filterNoSlopesOnly" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuadro Detección de Incidencias IA -->
+          <div class="panel-box ai-panel">
+            <div class="panel-header">
+              <div class="ai-title-wrap">
+                <span class="ai-chip">IA</span>
+                <h3 class="panel-title">Detección de Incidencias</h3>
+              </div>
+              <select id="incidentStationSelector" class="filter-select" title="Cambiar estación analizada"></select>
+            </div>
+            <div id="incidentAiContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="segment-divider">Separador de Interfaz — Segmento 3</div>
+
+    <!-- =====================================================================
+         SEGMENTO 3: CIUDADANOS QUE NECESITAN RUTAS SALUDABLES / ECONÓMICAS
+         ===================================================================== -->
+    <section id="segmento-3" class="segment-wrapper">
+      <div class="segment-header">
+        <span class="segment-badge">Segmento 3</span>
+        <h2 class="segment-title">Ciudadanos que necesitan rutas saludables / económicas</h2>
+      </div>
+
+      <div class="seg3-grid">
+        <!-- Cuadro Izquierda: Rutas Económicas / Saludables -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h3 class="panel-title">Rutas económicas / saludables</h3>
+            <span style="font-size: 0.8rem; color: var(--green-dark); font-weight: 700;">Clic en una ruta para calcular tramos</span>
+          </div>
+          <div id="healthyRoutesContainer" class="healthy-routes-list"></div>
+        </div>
+
+        <!-- Columna Derecha: Comando de Voz, Calcular Costo Total y Filtro -->
+        <div class="right-controls-col">
+          <!-- 1. Comando de Voz -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">Asistente por Comando de Voz</h3>
+            </div>
+            <div class="voice-status-box">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-weight: 700; font-size: 0.9rem; color: var(--blue-dark);">Estado de voz:</span>
+                <span id="voiceStatusBadge" class="badge-cross">✕ Desactivado</span>
+              </div>
+              <label class="switch" title="Activar o desactivar comando de voz">
+                <input type="checkbox" id="toggleVoiceCommand" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <p id="voiceFeedbackText" class="voice-feedback-text">
+              Activa el interruptor para habilitar la lectura guiada por voz de tus rutas saludables.
+            </p>
+          </div>
+
+          <!-- 2. Calcular Costo Total -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">Calcular costo total</h3>
+              <span id="calcRouteTag" style="font-size: 0.78rem; font-weight: 700; color: var(--blue-primary);"></span>
+            </div>
+            <div id="costLegsContainer" class="cost-legs-list"></div>
+            <div class="total-cost-highlight">
+              <span class="total-cost-label">Costo Total Estimado</span>
+              <span id="totalCostDisplay" class="total-cost-amount">S/ 0.00</span>
+            </div>
+          </div>
+
+          <!-- 3. Filtro con Check o Aspa -->
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3 class="panel-title">Filtro</h3>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Haz clic para activar (✓) o quitar (✕)</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <button type="button" id="btnFilterMinCost" class="filter-check-btn is-on">
+                <span>Menor costo total</span>
+                <span id="badgeFilterMinCost" class="badge-check">✓ Activado</span>
+              </button>
+
+              <button type="button" id="btnFilterMinEffort" class="filter-check-btn">
+                <span>Menos esfuerzo físico</span>
+                <span id="badgeFilterMinEffort" class="badge-cross">✕ Inactivo</span>
+              </button>
+
+              <button type="button" id="btnFilterSafetyLight" class="filter-check-btn is-on">
+                <span>Seguridad e iluminación</span>
+                <span id="badgeFilterSafetyLight" class="badge-check">✓ Activado</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
